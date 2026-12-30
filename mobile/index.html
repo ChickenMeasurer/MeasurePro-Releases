@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#1e1311" />
+<meta name="theme-color" id="meta-theme-color" content="#1e1311" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Measure Pro" />
@@ -15,34 +15,117 @@
 
 <style>
   :root {
-    --wood-deep: #1e1311;
-    --wood-dark: #2c1c18;
-    --wood-mid: #3e2723;
-    --wood-light: #5d4037;
-    --brass: #c89652;
-    --brass-bright: #e3b574;
-    --brass-dim: rgba(200, 150, 82, 0.22);
-    --bg: #f5efe6;
-    --card: #fdfbf7;
-    --soft: #ebe2d5;
-    --border: #dfd2c0;
-    --text: #2a1e1a;
-    --muted: #78645b;
-    --green: #2e7d32;
-    --red: #b71c1c;
-    --nav-h: 64px;
-    --top-h: 54px;
+    --wood-deep: #1e1311; --wood-dark: #2c1c18; --wood-mid: #3e2723; --wood-light: #5d4037;
+    --brass: #c89652; --brass-bright: #e3b574; --brass-dim: rgba(200, 150, 82, 0.22);
+    --bg: #f5efe6; --card: #fdfbf7; --soft: #ebe2d5; --border: #dfd2c0;
+    --text: #2a1e1a; --muted: #78645b; --green: #2e7d32; --red: #b71c1c;
+    --nav-h: 64px; --top-h: 54px;
+  }
+
+  /* =========================================================
+     THEMES
+  ========================================================= */
+  body.theme-slate {
+    --wood-deep: #0b1120; --wood-dark: #0f172a; --wood-mid: #1e293b; --wood-light: #334155;
+    --brass: #38bdf8; --brass-bright: #7dd3fc; --brass-dim: rgba(56, 189, 248, 0.22);
+    --bg: #0f172a; --card: #1e293b; --soft: #273449; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8;
+  }
+  body.theme-navy {
+    --wood-deep: #07142b; --wood-dark: #0b1f42; --wood-mid: #102a5c; --wood-light: #1e428a;
+    --brass: #60a5fa; --brass-bright: #93c5fd; --brass-dim: rgba(96, 165, 250, 0.22);
+    --bg: #eef3fa; --card: #ffffff; --soft: #dde7f5; --border: #c5d5eb;
+    --text: #0f1f3d; --muted: #526785;
+  }
+  body.theme-forest {
+    --wood-deep: #0c1914; --wood-dark: #13261f; --wood-mid: #1b3b2f; --wood-light: #2b5947;
+    --brass: #d4a373; --brass-bright: #e9c496; --brass-dim: rgba(212, 163, 115, 0.22);
+    --bg: #eef4f0; --card: #f9fcfa; --soft: #dce8e0; --border: #c2d6c9;
+    --text: #14261f; --muted: #4f6b5e;
+  }
+  body.theme-terminal {
+    --wood-deep: #040a05; --wood-dark: #071209; --wood-mid: #0d2612; --wood-light: #16401e;
+    --brass: #22c55e; --brass-bright: #4ade80; --brass-dim: rgba(34, 197, 94, 0.22);
+    --bg: #071109; --card: #0c1c0f; --soft: #122916; --border: #1c4223;
+    --text: #bbf7d0; --muted: #6ee79a;
+  }
+  body.theme-copper {
+    --wood-deep: #24110b; --wood-dark: #361910; --wood-mid: #542718; --wood-light: #7c3a23;
+    --brass: #f59e0b; --brass-bright: #fbbf24; --brass-dim: rgba(245, 158, 11, 0.22);
+    --bg: #faf1eb; --card: #fffaf7; --soft: #f2e1d5; --border: #e6cbb8;
+    --text: #33180f; --muted: #855847;
+  }
+  body.theme-crimson {
+    --wood-deep: #141417; --wood-dark: #1d1d21; --wood-mid: #2b2b30; --wood-light: #42424a;
+    --brass: #ef4444; --brass-bright: #f87171; --brass-dim: rgba(239, 68, 68, 0.22);
+    --bg: #f3f4f6; --card: #ffffff; --soft: #e5e7eb; --border: #d1d5db;
+    --text: #18181b; --muted: #52525b;
+  }
+  body.theme-plum {
+    --wood-deep: #1b1024; --wood-dark: #281736; --wood-mid: #3d2352; --wood-light: #593475;
+    --brass: #d8b4fe; --brass-bright: #e9d5ff; --brass-dim: rgba(216, 180, 254, 0.22);
+    --bg: #f6f2fa; --card: #fcfaff; --soft: #ebe1f5; --border: #d8c8e8;
+    --text: #241433; --muted: #6b5380;
+  }
+  body.theme-frost {
+    --wood-deep: #0c2330; --wood-dark: #123345; --wood-mid: #1a4b63; --wood-light: #256887;
+    --brass: #22d3ee; --brass-bright: #67e8f9; --brass-dim: rgba(34, 211, 238, 0.22);
+    --bg: #eef7fa; --card: #ffffff; --soft: #dcf0f7; --border: #bee0ec;
+    --text: #0e2a38; --muted: #4b7082;
+  }
+  body.theme-420 {
+    --wood-deep: #040b06; --wood-dark: #07140b; --wood-mid: #0e2b17; --wood-light: #194a28;
+    --brass: #52e082; --brass-bright: #8cffb0; --brass-dim: rgba(82, 224, 130, 0.22);
+    --bg: #07130a; --card: rgba(11, 29, 17, 0.85); --soft: rgba(19, 48, 28, 0.88);
+    --border: rgba(82, 224, 130, 0.28); --text: #d2fae0; --muted: #7ad99c;
+  }
+
+  /* Dark-theme input overrides */
+  body.theme-slate .f-in, body.theme-slate .seg-opt label, body.theme-slate .d-pill, body.theme-slate .s-btn, body.theme-slate .m-act-btn,
+  body.theme-terminal .f-in, body.theme-terminal .seg-opt label, body.theme-terminal .d-pill, body.theme-terminal .s-btn, body.theme-terminal .m-act-btn,
+  body.theme-420 .f-in, body.theme-420 .seg-opt label, body.theme-420 .d-pill, body.theme-420 .s-btn, body.theme-420 .m-act-btn {
+    background: var(--wood-deep); color: var(--text); border-color: var(--border);
+  }
+
+  /* =========================================================
+     SLEEK FROSTED GLASS & GLOW FX
+  ========================================================= */
+  body.fx-glass {
+    --bg: var(--wood-deep);
+    --card: color-mix(in srgb, var(--wood-dark) 78%, transparent);
+    --soft: color-mix(in srgb, var(--wood-mid) 72%, transparent);
+    --border: color-mix(in srgb, var(--brass) 28%, transparent);
+    --text: #f1f5f9;
+    --muted: #b8c4d0;
+  }
+  body.fx-glass .app-shell {
+    background:
+      radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--brass) 22%, transparent), transparent 48%),
+      radial-gradient(circle at 15% 85%, color-mix(in srgb, var(--wood-light) 35%, transparent), transparent 50%),
+      linear-gradient(165deg, var(--wood-dark) 0%, var(--wood-deep) 100%);
+  }
+  body.fx-glass .m-card, body.fx-glass .kpi-box, body.fx-glass .form-card, body.fx-glass .c-bub,
+  body.fx-glass .tool-link, body.fx-glass .settings-card, body.fx-glass .cal-day {
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  body.fx-glass .f-in, body.fx-glass .seg-opt label, body.fx-glass .d-pill, body.fx-glass .s-btn,
+  body.fx-glass .m-act-btn, body.fx-glass .search-input, body.fx-glass .chat-form input, body.fx-glass .cal-btn {
+    background: color-mix(in srgb, var(--wood-deep) 78%, transparent) !important;
+    color: #f1f5f9 !important;
+    border-color: color-mix(in srgb, var(--brass) 28%, transparent) !important;
+  }
+
+  body.fx-glow .nav-btn.active::before { box-shadow: 0 0 12px var(--brass); }
+  body.fx-glow .btn-primary, body.fx-glow .ch-pill.active, body.fx-glow .pill.active, body.fx-glow .cal-day.selected {
+    box-shadow: 0 0 14px color-mix(in srgb, var(--brass) 42%, transparent);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   html, body {
-    height: 100%;
-    width: 100%;
-    overflow: hidden;
+    height: 100%; width: 100%; overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--wood-deep);
-    color: var(--text);
+    background: var(--wood-deep); color: var(--text);
   }
 
   /* =========================================================
@@ -58,23 +141,19 @@
 
   .login-box {
     width: 100%; max-width: 380px; background: #fdfbf7; border-radius: 18px;
-    padding: 30px 24px; border-top: 6px solid var(--brass); text-align: center;
+    padding: 30px 24px; border-top: 6px solid #c89652; text-align: center;
     box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
   }
-  .login-icon {
-    width: 76px; height: 76px; border-radius: 18px; margin: 0 auto 14px; display: block;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-  }
-  .login-box h1 { font-size: 20px; color: var(--wood-mid); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
-  .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .login-icon { width: 76px; height: 76px; border-radius: 18px; margin: 0 auto 14px; display: block; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+  .login-box h1 { font-size: 20px; color: #3e2723; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+  .login-box p { font-size: 13px; color: #78645b; margin-bottom: 18px; }
 
   .staff-select, .pin-input {
-    width: 100%; padding: 13px 14px; border: 2px solid var(--border); border-radius: 10px;
-    background: #fff; color: var(--wood-mid); outline: none; margin-bottom: 12px;
+    width: 100%; padding: 13px 14px; border: 2px solid #dfd2c0; border-radius: 10px;
+    background: #fff; color: #3e2723; outline: none; margin-bottom: 12px;
   }
   .staff-select { font-size: 15px; font-weight: 700; }
   .pin-input { font-size: 22px; letter-spacing: 10px; text-align: center; }
-  .staff-select:focus, .pin-input:focus { border-color: var(--brass); }
 
   .btn-primary {
     width: 100%; padding: 14px; border: none; border-radius: 10px;
@@ -86,9 +165,7 @@
   /* =========================================================
      MOBILE APP SHELL
   ========================================================= */
-  .app-shell {
-    display: flex; flex-direction: column; height: 100%; width: 100%; background: var(--bg);
-  }
+  .app-shell { display: flex; flex-direction: column; height: 100%; width: 100%; background: var(--bg); }
 
   .topbar {
     height: calc(var(--top-h) + env(safe-area-inset-top));
@@ -96,7 +173,7 @@
     background: var(--wood-deep); color: #fff; border-bottom: 1px solid var(--brass-dim);
     display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
   }
-  .topbar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.5px; }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.5px; cursor: pointer; }
   .topbar-brand img { width: 30px; height: 30px; border-radius: 8px; }
   .topbar-user {
     display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
@@ -106,15 +183,11 @@
   .user-dot { width: 8px; height: 8px; border-radius: 50%; }
 
   .workspace { flex: 1; position: relative; overflow: hidden; }
-  .view {
-    position: absolute; inset: 0; overflow-y: auto; padding: 14px 14px 24px;
-    display: none; -webkit-overflow-scrolling: touch;
-  }
+  .view { position: absolute; inset: 0; overflow-y: auto; padding: 14px 14px 24px; display: none; -webkit-overflow-scrolling: touch; }
   .view.active { display: block; }
   .view.chat-view { padding: 0; overflow: hidden; flex-direction: column; }
   .view.chat-view.active { display: flex; }
 
-  /* Bottom Navigation */
   .bottom-nav {
     height: calc(var(--nav-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
@@ -141,10 +214,7 @@
      DASHBOARD / MEASURES
   ========================================================= */
   .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .kpi-box {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px; text-align: center;
-  }
+  .kpi-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
   .kpi-box .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
   .kpi-box .val { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 2px; }
 
@@ -161,7 +231,7 @@
 
   .m-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(42,30,26,0.06);
+    overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.08);
   }
   .m-head {
     background: linear-gradient(90deg, var(--wood-mid), var(--wood-light));
@@ -178,21 +248,18 @@
     background: var(--bg); border-left: 3px solid var(--brass); padding: 8px 10px;
     border-radius: 0 8px 8px 0; font-size: 12.5px; font-style: italic; margin-top: 2px;
   }
-  .m-actions {
-    display: flex; gap: 8px; padding: 10px 14px; background: var(--soft); border-top: 1px solid var(--border);
-  }
+  .m-actions { display: flex; gap: 8px; padding: 10px 14px; background: var(--soft); border-top: 1px solid var(--border); }
   .m-act-btn {
     flex: 1; text-align: center; padding: 8px; border-radius: 8px; background: #fff;
-    border: 1px solid var(--border); color: var(--wood-mid); font-size: 12px; font-weight: 700;
-    text-decoration: none; cursor: pointer;
+    border: 1px solid var(--border); color: var(--wood-mid); font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
   }
 
   /* =========================================================
-     CALENDAR (STACKED MOBILE)
+     CALENDAR
   ========================================================= */
   .cal-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .cal-title { font-size: 16px; font-weight: 800; }
-  .cal-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-weight: 700; cursor: pointer; }
+  .cal-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
   .cal-wk { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 14px; }
   .cal-day {
@@ -208,7 +275,7 @@
   .cal-dot.outlook { background: #38bdf8; }
 
   /* =========================================================
-     TEAM CHAT (SLACK-STYLE)
+     TEAM CHAT
   ========================================================= */
   .chat-ch-bar {
     display: flex; gap: 6px; padding: 10px 12px; background: var(--card);
@@ -225,14 +292,8 @@
 
   .chat-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .c-msg { display: flex; gap: 10px; align-items: flex-start; }
-  .c-av {
-    width: 34px; height: 34px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 12px;
-    display: grid; place-items: center; flex-shrink: 0;
-  }
-  .c-bub {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 9px 12px; flex: 1;
-  }
+  .c-av { width: 34px; height: 34px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; flex-shrink: 0; }
+  .c-bub { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; flex: 1; }
   .c-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
   .c-name { font-weight: 800; font-size: 13px; }
   .c-time { font-size: 10.5px; color: var(--muted); }
@@ -240,21 +301,12 @@
   .c-txt { font-size: 14px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
 
   .chat-typing { height: 20px; padding: 0 14px; font-size: 11.5px; font-style: italic; color: var(--muted); }
-  .chat-form {
-    display: flex; gap: 8px; padding: 10px 12px; background: var(--card);
-    border-top: 1px solid var(--border); flex-shrink: 0;
-  }
-  .chat-form input {
-    flex: 1; padding: 11px 14px; border-radius: 20px; border: 1px solid var(--border);
-    background: var(--bg); font-size: 14px; outline: none;
-  }
-  .chat-form button {
-    padding: 0 18px; border-radius: 20px; border: none; background: var(--wood-mid);
-    color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
-  }
+  .chat-form { display: flex; gap: 8px; padding: 10px 12px; background: var(--card); border-top: 1px solid var(--border); flex-shrink: 0; }
+  .chat-form input { flex: 1; padding: 11px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; outline: none; }
+  .chat-form button { padding: 0 18px; border-radius: 20px; border: none; background: var(--wood-mid); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
 
   /* =========================================================
-     BOOKING FORM (MOBILE)
+     BOOKING FORM
   ========================================================= */
   .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
   .f-lbl { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin: 12px 0 5px; }
@@ -280,23 +332,31 @@
   .d-pill .dn { font-size: 17px; font-weight: 800; }
 
   .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
-  .s-btn {
-    background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px;
-    text-align: center; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
+  .s-btn { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; }
   .s-btn.selected { background: var(--green); color: #fff; border-color: var(--green); }
-  .s-btn.busy { background: var(--soft); color: #96857c; opacity: 0.65; pointer-events: none; }
+  .s-btn.busy { background: var(--soft); color: #96857c; opacity: 0.55; pointer-events: none; }
 
   /* =========================================================
-     MORE / TOOLS TAB
+     TOOLS & APPEARANCE / NOTIFICATIONS SETTINGS
   ========================================================= */
+  .settings-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .settings-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 10px; }
+  .fx-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .fx-btn {
+    padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--soft); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .fx-btn.on { background: var(--wood-mid); color: #fff; border-color: var(--brass); }
+
   .tool-link {
     display: flex; align-items: center; justify-content: space-between;
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 15px 16px; margin-bottom: 10px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 14.5px;
+    padding: 14px 16px; margin-bottom: 10px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 14px;
   }
 
-  /* Toast */
   #toast {
     position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
     background: var(--wood-deep); color: #fff; border: 1px solid var(--brass);
@@ -335,9 +395,9 @@
 <!-- App Shell -->
 <div class="app-shell">
   <header class="topbar">
-    <div class="topbar-brand">
+    <div class="topbar-brand" id="brand-tap">
       <img src="icon-512.png" alt="B&R" />
-      <span>Measure Pro</span>
+      <span id="brand-title">Measure Pro</span>
     </div>
     <div class="topbar-user" id="user-badge" title="Tap to Sign Out">
       <span class="user-dot" id="user-dot"></span>
@@ -403,22 +463,16 @@
             <div class="seg-opt"><input type="radio" name="sp" id="sp_cl" value="CL"><label for="sp_cl">CL</label></div>
             <div class="seg-opt"><input type="radio" name="sp" id="sp_df" value="DF"><label for="sp_df">DF</label></div>
           </div>
-
           <label class="f-lbl">Customer Name</label>
           <input class="f-in" type="text" id="b-name" placeholder="Full Name" required />
-
           <label class="f-lbl">Phone Number</label>
           <input class="f-in" type="tel" id="b-phone" placeholder="(555) 555-5555" required />
-
           <label class="f-lbl">Estimate # (Optional)</label>
           <input class="f-in" type="text" id="b-es" placeholder="ES12345" />
-
           <label class="f-lbl">Address</label>
           <input class="f-in" type="text" id="b-addr" placeholder="Street, City WA" required />
-
           <label class="f-lbl">What are we measuring?</label>
           <textarea class="f-in" id="b-details" rows="2" placeholder="Kitchen &amp; Hallway LVP..."></textarea>
-
           <label class="f-lbl">Duration</label>
           <div class="seg4">
             <div class="seg-opt"><input type="radio" name="dur" id="d30" value="30"><label for="d30">30m</label></div>
@@ -426,33 +480,53 @@
             <div class="seg-opt"><input type="radio" name="dur" id="d90" value="90"><label for="d90">1.5h</label></div>
             <div class="seg-opt"><input type="radio" name="dur" id="d120" value="120"><label for="d120">2 hr</label></div>
           </div>
-
           <label class="f-lbl">Choose Date</label>
           <div class="date-strip" id="b-dates"></div>
-
           <label class="f-lbl">Select Time Slot</label>
           <div class="slots-grid" id="b-slots"></div>
-
           <label class="f-lbl">Confirmation</label>
           <div class="seg2">
             <div class="seg-opt"><input type="radio" name="conf" id="c_txt" value="Text Cell" checked><label for="c_txt">💬 Text Cell</label></div>
             <div class="seg-opt"><input type="radio" name="conf" id="c_call" value="Phone Call"><label for="c_call">📞 Phone Call</label></div>
           </div>
-
           <button type="submit" class="btn-primary" id="b-submit" style="margin-top:18px;">Confirm &amp; Sync</button>
         </form>
       </div>
     </section>
 
-    <!-- TAB 5: MORE TOOLS -->
+    <!-- TAB 5: TOOLS, THEMES & NOTIFICATIONS -->
     <section class="view" id="view-more">
+      <div class="settings-card">
+        <div class="settings-title">🎨 Appearance &amp; Themes</div>
+        <select id="mobile-theme-select" class="f-in" style="font-weight:700;">
+          <option value="wood">🪵 Warm Walnut</option>
+          <option value="slate">🌙 Dark Slate</option>
+          <option value="navy">⚓ Midnight Navy</option>
+          <option value="forest">🌲 Pacific Pine</option>
+          <option value="terminal">💻 Retro Terminal</option>
+          <option value="copper">🔥 Sunset Copper</option>
+          <option value="crimson">🩸 Crimson Steel</option>
+          <option value="plum">🍇 Royal Plum</option>
+          <option value="frost">❄️ Arctic Frost</option>
+        </select>
+        <div class="fx-row">
+          <button type="button" class="fx-btn" id="btn-glass">🧊 Glass: OFF</button>
+          <button type="button" class="fx-btn" id="btn-glow">⚡ Glow: OFF</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-title">🔔 Alerts &amp; Notifications</div>
+        <button type="button" class="fx-btn" id="btn-notifs" style="width:100%;">🔔 Notifications: OFF (Tap to Enable)</button>
+      </div>
+
       <a class="tool-link" href="https://chickenmeasurer.github.io/IdeaTester/" target="_blank"><span>🛠️ Install Timeline (Office)</span><span>↗</span></a>
       <a class="tool-link" href="https://chickenmeasurer.github.io/IdeaTester/installer.html" target="_blank"><span>👷 Installer Crew Portal</span><span>↗</span></a>
       <a class="tool-link" href="https://chickenmeasurer.github.io/Measure/map.html" target="_blank"><span>🗺️ Coverage Map</span><span>↗</span></a>
       <a class="tool-link" href="https://chickenmeasurer.github.io/Measure/markup.html" target="_blank"><span>📐 FloorMark Pro</span><span>↗</span></a>
       <a class="tool-link" href="https://chickenmeasurer.github.io/Measure/Itinerary.html" target="_blank"><span>📱 Daily Itinerary</span><span>↗</span></a>
       <a class="tool-link" href="https://chickenmeasurer.github.io/Measure/SiteAudit.html" target="_blank"><span>📝 Site Audit</span><span>↗</span></a>
-      <button class="btn-primary" id="btn-signout-more" style="margin-top:12px; background:#b71c1c;">🔒 Sign Out</button>
+      <button class="btn-primary" id="btn-signout-more" style="margin-top:8px; background:#b71c1c;">🔒 Sign Out</button>
     </section>
   </main>
 
@@ -501,13 +575,18 @@
     "db@br.local": { name: "Damian", initials: "DB", color: "#c89652" }
   };
 
+  const THEME_HEX = {
+    wood:"#1e1311", slate:"#0b1120", navy:"#07142b", forest:"#0c1914",
+    terminal:"#040a05", copper:"#24110b", crimson:"#141417", plum:"#1b1024", frost:"#0c2330", "420":"#040b06"
+  };
+
   const CALENDAR_ENDPOINT = "https://us-central1-chickenmeasurer-37304.cloudfunctions.net/getBusySlots";
   const SCHEDULE_ENDPOINT = "https://us-central1-chickenmeasurer-37304.cloudfunctions.net/scheduleMeasure";
   const TIME_SLOTS = ["8:30 AM","9:00 AM","9:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM","12:00 PM","12:30 PM","1:00 PM","1:30 PM","2:00 PM","2:30 PM","3:00 PM","3:30 PM"];
 
   let currentUser = null, currentStaff = null, activeView = "dashboard";
   let allMeasures = [], activeRep = "ALL", busySlots = [], calLoaded = false;
-  let unsubDash = null, unsubChat = null, unsubTyping = null;
+  let firstDash = true, unsubDash = null, unsubChat = null, unsubTyping = null;
 
   let activeCh = "general", allMsgs = [], firstChat = true, unread = { general: 0, measures: 0, installs: 0 };
   let typingTimer = null, lastType = 0;
@@ -535,7 +614,90 @@
     return `${h % 12 || 12}:${m} ${mod}`;
   }
 
-  // Navigation
+  /* =========================================================
+     THEMES, GLASS, GLOW & NOTIFICATIONS
+  ========================================================= */
+  let curTheme = localStorage.getItem("mpMobileTheme") || "wood";
+  let glassOn = localStorage.getItem("mpMobileGlass") === "true";
+  let glowOn = localStorage.getItem("mpMobileGlow") === "true";
+  let notifsOn = localStorage.getItem("mpMobileNotifs") === "true";
+
+  const themeSelect = document.getElementById("mobile-theme-select");
+  const btnGlass = document.getElementById("btn-glass");
+  const btnGlow = document.getElementById("btn-glow");
+  const btnNotifs = document.getElementById("btn-notifs");
+
+  function applyAppearance() {
+    document.body.classList.remove("theme-slate","theme-navy","theme-forest","theme-terminal","theme-copper","theme-crimson","theme-plum","theme-frost","theme-420");
+    if (curTheme !== "wood") document.body.classList.add(`theme-${curTheme}`);
+    if (curTheme !== "420") themeSelect.value = curTheme;
+    document.getElementById("meta-theme-color").setAttribute("content", THEME_HEX[curTheme] || "#1e1311");
+    document.getElementById("brand-title").textContent = curTheme === "420" ? "Measure Pro 420" : "Measure Pro";
+
+    document.body.classList.toggle("fx-glass", glassOn);
+    btnGlass.textContent = glassOn ? "🧊 Glass: ON" : "🧊 Glass: OFF";
+    btnGlass.classList.toggle("on", glassOn);
+
+    document.body.classList.toggle("fx-glow", glowOn);
+    btnGlow.textContent = glowOn ? "⚡ Glow: ON" : "⚡ Glow: OFF";
+    btnGlow.classList.toggle("on", glowOn);
+
+    const granted = ("Notification" in window) && Notification.permission === "granted";
+    const active = notifsOn && granted;
+    btnNotifs.textContent = active ? "🔔 Notifications: ON" : "🔔 Notifications: OFF (Tap to Enable)";
+    btnNotifs.classList.toggle("on", active);
+  }
+
+  themeSelect.onchange = (e) => {
+    curTheme = e.target.value; localStorage.setItem("mpMobileTheme", curTheme); applyAppearance();
+    toast(`Theme: ${e.target.options[e.target.selectedIndex].text}`);
+  };
+  btnGlass.onclick = () => { glassOn = !glassOn; localStorage.setItem("mpMobileGlass", String(glassOn)); applyAppearance(); };
+  btnGlow.onclick = () => { glowOn = !glowOn; localStorage.setItem("mpMobileGlow", String(glowOn)); applyAppearance(); };
+
+  // 5-tap on top-left brand toggles 420 theme
+  let taps = 0, tapTimer = null;
+  document.getElementById("brand-tap").onclick = () => {
+    taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 1200);
+    if (taps >= 5) {
+      taps = 0;
+      curTheme = curTheme === "420" ? (localStorage.getItem("mpMobileTheme") || "wood") : "420";
+      applyAppearance();
+      toast(curTheme === "420" ? "🌿 420 Mode Activated!" : "Standard theme restored");
+    }
+  };
+
+  async function sendPhoneNotification(title, body) {
+    if (!notifsOn || !("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification(title, { body, icon: "./icon-512.png", badge: "./icon-512.png", vibrate: [150, 50, 150] });
+        return;
+      }
+      new Notification(title, { body, icon: "./icon-512.png" });
+    } catch {}
+  }
+
+  btnNotifs.onclick = async () => {
+    if (!("Notification" in window)) return toast("Notifications not supported on this browser");
+    if (notifsOn && Notification.permission === "granted") {
+      notifsOn = false; localStorage.setItem("mpMobileNotifs", "false"); applyAppearance(); toast("Notifications paused");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      notifsOn = true; localStorage.setItem("mpMobileNotifs", "true"); applyAppearance();
+      sendPhoneNotification("Measure Pro", "Notifications are active for Chat & New Measures!");
+    } else {
+      toast("Permission denied in phone settings");
+    }
+  };
+  applyAppearance();
+
+  /* =========================================================
+     NAVIGATION
+  ========================================================= */
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       activeView = btn.dataset.view;
@@ -546,10 +708,23 @@
     });
   });
 
-  // Measures Dashboard
+  /* =========================================================
+     MEASURES DASHBOARD (WITH NEW-MEASURE NOTIFICATIONS)
+  ========================================================= */
   function startDashboard() {
     if (unsubDash) return;
     unsubDash = onSnapshot(query(collection(db, "submissions"), orderBy("timestamp", "desc"), limit(120)), snap => {
+      if (!firstDash) {
+        snap.docChanges().forEach(ch => {
+          if (ch.type === "added") {
+            const d = ch.doc.data();
+            const t = Array.isArray(d.preferred_times) ? d.preferred_times[0] : (d.preferred_times || "");
+            toast(`New measure: ${d.name}`);
+            sendPhoneNotification("📋 New Measure Scheduled", `${d.name} (${d.salesperson || "REP"}) — ${d.available_days} @ ${t}`);
+          }
+        });
+      }
+      firstDash = false;
       allMeasures = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       const todayStr = new Date().toISOString().split("T")[0];
       document.getElementById("kpi-total").textContent = allMeasures.length;
@@ -597,7 +772,9 @@
     });
   });
 
-  // Calendar (Firestore + Outlook Merge)
+  /* =========================================================
+     CALENDAR
+  ========================================================= */
   function renderCalendar() {
     const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
     document.getElementById("cal-title").textContent = `${months[calM]} ${calY}`;
@@ -653,7 +830,9 @@
   document.getElementById("cal-prev").onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCalendar(); };
   document.getElementById("cal-next").onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCalendar(); };
 
-  // Team Chat
+  /* =========================================================
+     TEAM CHAT (WITH CHAT NOTIFICATIONS)
+  ========================================================= */
   window.delMsg = async (id) => { if (confirm("Delete this message?")) await deleteDoc(doc(db, "chat_messages", id)); };
   function startChat() {
     if (unsubChat) return;
@@ -665,6 +844,7 @@
             if (currentUser && m.senderUid !== currentUser.uid) {
               const c = m.channel || "general";
               if (activeView !== "chat" || activeCh !== c) { unread[c]++; updateBadges(); }
+              sendPhoneNotification(`💬 #${c} — ${m.senderName}`, m.text);
             }
           }
         });
@@ -726,7 +906,9 @@
     await addDoc(collection(db, "chat_messages"), { channel: activeCh, text: txt, senderUid: currentUser.uid, senderName: currentStaff.name, senderInitials: currentStaff.initials, senderColor: currentStaff.color, timestamp: serverTimestamp() });
   };
 
-  // Booking
+  /* =========================================================
+     BOOKING
+  ========================================================= */
   async function syncOutlook() {
     renderDates(); renderSlots();
     try { const r = await fetch(`${CALENDAR_ENDPOINT}?t=${Date.now()}`); if (r.ok) busySlots = (await r.json()).busySlots || []; } catch {}
@@ -788,7 +970,9 @@
     finally { btn.disabled = false; btn.textContent = "Confirm & Sync"; }
   };
 
-  // Auth
+  /* =========================================================
+     AUTH
+  ========================================================= */
   const loginOverlay = document.getElementById("login-overlay");
   onAuthStateChanged(auth, (user) => {
     if (user) {
@@ -804,7 +988,7 @@
       if (unsubDash) { unsubDash(); unsubDash = null; }
       if (unsubChat) { unsubChat(); unsubChat = null; }
       if (unsubTyping) { unsubTyping(); unsubTyping = null; }
-      firstChat = true; loginOverlay.classList.remove("unlocked");
+      firstDash = true; firstChat = true; loginOverlay.classList.remove("unlocked");
     }
   });
 
