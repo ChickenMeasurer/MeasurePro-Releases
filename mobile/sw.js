@@ -1,4 +1,4 @@
-const CACHE_NAME = "measure-pro-mobile-v1";
+const CACHE_NAME = "measure-pro-mobile-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
