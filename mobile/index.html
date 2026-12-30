@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1e1311" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Measure Pro" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-512.png" />
+<title>Measure Pro Mobile</title>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAhbo0ldo8ZKcgMFprwszG720RykvvWO7Q"></script>
+
+<style>
+  :root {
+    --wood-deep: #1e1311;
+    --wood-dark: #2c1c18;
+    --wood-mid: #3e2723;
+    --wood-light: #5d4037;
+    --brass: #c89652;
+    --brass-bright: #e3b574;
+    --brass-dim: rgba(200, 150, 82, 0.22);
+    --bg: #f5efe6;
+    --card: #fdfbf7;
+    --soft: #ebe2d5;
+    --border: #dfd2c0;
+    --text: #2a1e1a;
+    --muted: #78645b;
+    --green: #2e7d32;
+    --red: #b71c1c;
+    --nav-h: 64px;
+    --top-h: 54px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--wood-deep);
+    color: var(--text);
+  }
+
+  /* =========================================================
+     LOGIN OVERLAY
+  ========================================================= */
+  #login-overlay {
+    position: fixed; inset: 0; z-index: 900;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: linear-gradient(155deg, #2b1a16 0%, #170e0c 100%);
+    transition: opacity 0.35s ease;
+  }
+  #login-overlay.unlocked { opacity: 0; pointer-events: none; }
+
+  .login-box {
+    width: 100%; max-width: 380px; background: #fdfbf7; border-radius: 18px;
+    padding: 30px 24px; border-top: 6px solid var(--brass); text-align: center;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+  }
+  .login-icon {
+    width: 76px; height: 76px; border-radius: 18px; margin: 0 auto 14px; display: block;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+  .login-box h1 { font-size: 20px; color: var(--wood-mid); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+  .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+  .staff-select, .pin-input {
+    width: 100%; padding: 13px 14px; border: 2px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--wood-mid); outline: none; margin-bottom: 12px;
+  }
+  .staff-select { font-size: 15px; font-weight: 700; }
+  .pin-input { font-size: 22px; letter-spacing: 10px; text-align: center; }
+  .staff-select:focus, .pin-input:focus { border-color: var(--brass); }
+
+  .btn-primary {
+    width: 100%; padding: 14px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, var(--wood-light), var(--wood-mid));
+    color: #fff; font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+  }
+  .btn-primary:disabled { opacity: 0.6; }
+
+  /* =========================================================
+     MOBILE APP SHELL
+  ========================================================= */
+  .app-shell {
+    display: flex; flex-direction: column; height: 100%; width: 100%; background: var(--bg);
+  }
+
+  .topbar {
+    height: calc(var(--top-h) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 14px 0;
+    background: var(--wood-deep); color: #fff; border-bottom: 1px solid var(--brass-dim);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.5px; }
+  .topbar-brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--brass-dim);
+    padding: 5px 10px; border-radius: 20px; color: var(--brass-bright); cursor: pointer;
+  }
+  .user-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .workspace { flex: 1; position: relative; overflow: hidden; }
+  .view {
+    position: absolute; inset: 0; overflow-y: auto; padding: 14px 14px 24px;
+    display: none; -webkit-overflow-scrolling: touch;
+  }
+  .view.active { display: block; }
+  .view.chat-view { padding: 0; overflow: hidden; flex-direction: column; }
+  .view.chat-view.active { display: flex; }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--wood-deep); border-top: 1px solid var(--brass-dim);
+    display: grid; grid-template-columns: repeat(5, 1fr); flex-shrink: 0;
+  }
+  .nav-btn {
+    background: transparent; border: none; color: #a8988f;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font-size: 10.5px; font-weight: 600; cursor: pointer; position: relative;
+  }
+  .nav-btn .ico { font-size: 20px; line-height: 1; }
+  .nav-btn.active { color: var(--brass-bright); }
+  .nav-btn.active::before {
+    content: ""; position: absolute; top: 0; width: 32px; height: 3px;
+    border-radius: 0 0 4px 4px; background: var(--brass-bright);
+  }
+  .nav-dot-badge {
+    position: absolute; top: 6px; right: 16px; background: #ef4444; color: #fff;
+    font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px; display: none;
+  }
+
+  /* =========================================================
+     DASHBOARD / MEASURES
+  ========================================================= */
+  .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; text-align: center;
+  }
+  .kpi-box .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+  .kpi-box .val { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+  .search-input {
+    width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); font-size: 14px; color: var(--text); margin-bottom: 10px; outline: none;
+  }
+  .pills-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; }
+  .pill {
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--card); font-size: 12px; font-weight: 700; color: var(--muted); flex-shrink: 0; cursor: pointer;
+  }
+  .pill.active { background: var(--wood-mid); color: #fff; border-color: var(--brass); }
+
+  .m-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(42,30,26,0.06);
+  }
+  .m-head {
+    background: linear-gradient(90deg, var(--wood-mid), var(--wood-light));
+    color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .m-rep {
+    background: var(--brass-dim); border: 1px solid var(--brass-bright); color: var(--brass-bright);
+    padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+  }
+  .m-rep.outlook { background: rgba(56,189,248,0.18); border-color: #38bdf8; color: #38bdf8; }
+  .m-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+  .m-notes {
+    background: var(--bg); border-left: 3px solid var(--brass); padding: 8px 10px;
+    border-radius: 0 8px 8px 0; font-size: 12.5px; font-style: italic; margin-top: 2px;
+  }
+  .m-actions {
+    display: flex; gap: 8px; padding: 10px 14px; background: var(--soft); border-top: 1px solid var(--border);
+  }
+  .m-act-btn {
+    flex: 1; text-align: center; padding: 8px; border-radius: 8px; background: #fff;
+    border: 1px solid var(--border); color: var(--wood-mid); font-size: 12px; font-weight: 700;
+    text-decoration: none; cursor: pointer;
+  }
+
+  /* =========================================================
+     CALENDAR (STACKED MOBILE)
+  ========================================================= */
+  .cal-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-title { font-size: 16px; font-weight: 800; }
+  .cal-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-weight: 700; cursor: pointer; }
+  .cal-wk { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 14px; }
+  .cal-day {
+    aspect-ratio: 1; background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; cursor: pointer; position: relative;
+  }
+  .cal-day.other { opacity: 0.35; }
+  .cal-day.today { border: 2px solid var(--brass); }
+  .cal-day.selected { background: var(--wood-mid); color: #fff; border-color: var(--brass); }
+  .cal-dots { display: flex; gap: 2px; margin-top: 2px; }
+  .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--brass); }
+  .cal-dot.outlook { background: #38bdf8; }
+
+  /* =========================================================
+     TEAM CHAT (SLACK-STYLE)
+  ========================================================= */
+  .chat-ch-bar {
+    display: flex; gap: 6px; padding: 10px 12px; background: var(--card);
+    border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
+  }
+  .ch-pill {
+    padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--bg); font-size: 13px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;
+  }
+  .ch-pill.active { background: var(--wood-mid); color: #fff; border-color: var(--brass); }
+  .ch-badge { background: #ef4444; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; display: none; }
+  .ch-badge.show { display: inline-block; }
+
+  .chat-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .c-msg { display: flex; gap: 10px; align-items: flex-start; }
+  .c-av {
+    width: 34px; height: 34px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 12px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .c-bub {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 12px; flex: 1;
+  }
+  .c-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .c-name { font-weight: 800; font-size: 13px; }
+  .c-time { font-size: 10.5px; color: var(--muted); }
+  .c-del { margin-left: auto; background: none; border: none; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .c-txt { font-size: 14px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+
+  .chat-typing { height: 20px; padding: 0 14px; font-size: 11.5px; font-style: italic; color: var(--muted); }
+  .chat-form {
+    display: flex; gap: 8px; padding: 10px 12px; background: var(--card);
+    border-top: 1px solid var(--border); flex-shrink: 0;
+  }
+  .chat-form input {
+    flex: 1; padding: 11px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--bg); font-size: 14px; outline: none;
+  }
+  .chat-form button {
+    padding: 0 18px; border-radius: 20px; border: none; background: var(--wood-mid);
+    color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+
+  /* =========================================================
+     BOOKING FORM (MOBILE)
+  ========================================================= */
+  .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .f-lbl { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin: 12px 0 5px; }
+  .f-lbl:first-child { margin-top: 0; }
+  .f-in { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 15px; color: var(--text); outline: none; }
+  .seg4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg-opt { position: relative; }
+  .seg-opt input { position: absolute; opacity: 0; }
+  .seg-opt label {
+    display: block; text-align: center; padding: 10px 4px; border-radius: 8px;
+    border: 1px solid var(--border); background: #fff; font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+  }
+  .seg-opt input:checked + label { background: var(--wood-mid); color: #fff; border-color: var(--brass); }
+
+  .date-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; }
+  .d-pill {
+    flex: 0 0 60px; height: 62px; border-radius: 10px; background: #fff; border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .d-pill.selected { background: var(--wood-mid); color: #fff; border-color: var(--brass); }
+  .d-pill .dd { font-size: 10px; font-weight: 700; opacity: 0.7; }
+  .d-pill .dn { font-size: 17px; font-weight: 800; }
+
+  .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+  .s-btn {
+    background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px;
+    text-align: center; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .s-btn.selected { background: var(--green); color: #fff; border-color: var(--green); }
+  .s-btn.busy { background: var(--soft); color: #96857c; opacity: 0.65; pointer-events: none; }
+
+  /* =========================================================
+     MORE / TOOLS TAB
+  ========================================================= */
+  .tool-link {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 15px 16px; margin-bottom: 10px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 14.5px;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--wood-deep); color: #fff; border: 1px solid var(--brass);
+    padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.25s; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="login-overlay">
+  <div class="login-box">
+    <img src="icon-512.png" alt="Measure Pro" class="login-icon" />
+    <h1>Measure Pro</h1>
+    <p>Select your name and enter your 4-digit PIN</p>
+    <form id="login-form">
+      <select id="staff-select" class="staff-select" required>
+        <option value="" disabled selected>Select Staff Member...</option>
+        <option value="as@br.local">Angela (AS)</option>
+        <option value="bc@br.local">Brian (BC)</option>
+        <option value="cl@br.local">Chip (CL)</option>
+        <option value="db@br.local">Damian (DB)</option>
+        <option value="df@br.local">Deanna (DF)</option>
+        <option value="eb@br.local">Ethan (EB)</option>
+        <option value="gg@br.local">GG (GG)</option>
+        <option value="lh@br.local">Laura (LH)</option>
+      </select>
+      <input type="password" id="pin-input" class="pin-input" placeholder="••••" maxlength="6" inputmode="numeric" required />
+      <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- App Shell -->
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="icon-512.png" alt="B&R" />
+      <span>Measure Pro</span>
+    </div>
+    <div class="topbar-user" id="user-badge" title="Tap to Sign Out">
+      <span class="user-dot" id="user-dot"></span>
+      <span id="user-name">Staff</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: MEASURES -->
+    <section class="view active" id="view-dashboard">
+      <div class="kpi-strip">
+        <div class="kpi-box"><div class="lbl">Loaded</div><div class="val" id="kpi-total">0</div></div>
+        <div class="kpi-box"><div class="lbl">Today</div><div class="val" id="kpi-today">0</div></div>
+        <div class="kpi-box"><div class="lbl">Upcoming</div><div class="val" id="kpi-up">0</div></div>
+      </div>
+      <input type="text" class="search-input" id="dash-search" placeholder="Search customer, address, ES#..." />
+      <div class="pills-row" id="rep-pills">
+        <button class="pill active" data-rep="ALL">All</button>
+        <button class="pill" data-rep="AS">AS</button>
+        <button class="pill" data-rep="BC">BC</button>
+        <button class="pill" data-rep="CL">CL</button>
+        <button class="pill" data-rep="DF">DF</button>
+      </div>
+      <div id="measures-list"></div>
+    </section>
+
+    <!-- TAB 2: CALENDAR -->
+    <section class="view" id="view-calendar">
+      <div class="cal-bar">
+        <button class="cal-btn" id="cal-prev">◀</button>
+        <div class="cal-title" id="cal-title">Month</div>
+        <button class="cal-btn" id="cal-next">▶</button>
+      </div>
+      <div class="cal-wk"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div style="font-size:14px; font-weight:800; margin-bottom:10px;" id="cal-day-label">Selected Day</div>
+      <div id="cal-day-list"></div>
+    </section>
+
+    <!-- TAB 3: TEAM CHAT -->
+    <section class="view chat-view" id="view-chat">
+      <div class="chat-ch-bar">
+        <button class="ch-pill active" data-ch="general"># general <span class="ch-badge" id="ub-general">0</span></button>
+        <button class="ch-pill" data-ch="measures"># measures <span class="ch-badge" id="ub-measures">0</span></button>
+        <button class="ch-pill" data-ch="installs"># installs <span class="ch-badge" id="ub-installs">0</span></button>
+      </div>
+      <div class="chat-list" id="chat-list"></div>
+      <div class="chat-typing" id="chat-typing"></div>
+      <form class="chat-form" id="chat-form">
+        <input type="text" id="chat-input" placeholder="Message #general..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <!-- TAB 4: BOOK MEASURE -->
+    <section class="view" id="view-booking">
+      <div class="form-card">
+        <form id="bookingForm">
+          <label class="f-lbl">Salesperson</label>
+          <div class="seg4">
+            <div class="seg-opt"><input type="radio" name="sp" id="sp_as" value="AS" required><label for="sp_as">AS</label></div>
+            <div class="seg-opt"><input type="radio" name="sp" id="sp_bc" value="BC"><label for="sp_bc">BC</label></div>
+            <div class="seg-opt"><input type="radio" name="sp" id="sp_cl" value="CL"><label for="sp_cl">CL</label></div>
+            <div class="seg-opt"><input type="radio" name="sp" id="sp_df" value="DF"><label for="sp_df">DF</label></div>
+          </div>
+
+          <label class="f-lbl">Customer Name</label>
+          <input class="f-in" type="text" id="b-name" placeholder="Full Name" required />
+
+          <label class="f-lbl">Phone Number</label>
+          <input class="f-in" type="tel" id="b-phone" placeholder="(555) 555-5555" required />
+
+          <label class="f-lbl">Estimate # (Optional)</label>
+          <input class="f-in" type="text" id="b-es" placeholder="ES12345" />
+
+          <label class="f-lbl">Address</label>
+          <input class="f-in" type="text" id="b-addr" placeholder="Street, City WA" required />
+
+          <label class="f-lbl">What are we measuring?</label>
+          <textarea class="f-in" id="b-details" rows="2" placeholder="Kitchen &amp; Hallway LVP..."></textarea>
+
+          <label class="f-lbl">Duration</label>
+          <div class="seg4">
+            <div class="seg-opt"><input type="radio" name="dur" id="d30" value="30"><label for="d30">30m</label></div>
+            <div class="seg-opt"><input type="radio" name="dur" id="d60" value="60" checked><label for="d60">1 hr</label></div>
+            <div class="seg-opt"><input type="radio" name="dur" id="d90" value="90"><label for="d90">1.5h</label></div>
+            <div class="seg-opt"><input type="radio" name="dur" id="d120" value="120"><label for="d120">2 hr</label></div>
+          </div>
+
+          <label class="f-lbl">Choose Date</label>
+          <div class="date-strip" id="b-dates"></div>
+
+          <label class="f-lbl">Select Time Slot</label>
+          <div class="slots-grid" id="b-slots"></div>
+
+          <label class="f-lbl">Confirmation</label>
+          <div class="seg2">
+            <div class="seg-opt"><input type="radio" name="conf" id="c_txt" value="Text Cell" checked><label for="c_txt">💬 Text Cell</label></div>
+            <div class="seg-opt"><input type="radio" name="conf" id="c_call" value="Phone Call"><label for="c_call">📞 Phone Call</label></div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="b-submit" style="margin-top:18px;">Confirm &amp; Sync</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 5: MORE TOOLS -->
+    <section class="view" id="view-more">
+      <a class="tool-link" href="https://chickenmeasurer.github.io/IdeaTester/" target="_blank"><span>🛠️ Install Timeline (Office)</span><span>↗</span></a>
+      <a class="tool-link" href="https://chickenmeasurer.github.io/IdeaTester/installer.html" target="_blank"><span>👷 Installer Crew Portal</span><span>↗</span></a>
+      <a class="tool-link" href="https://chickenmeasurer.github.io/Measure/map.html" target="_blank"><span>🗺️ Coverage Map</span><span>↗</span></a>
+      <a class="tool-link" href="https://chickenmeasurer.github.io/Measure/markup.html" target="_blank"><span>📐 FloorMark Pro</span><span>↗</span></a>
+      <a class="tool-link" href="https://chickenmeasurer.github.io/Measure/Itinerary.html" target="_blank"><span>📱 Daily Itinerary</span><span>↗</span></a>
+      <a class="tool-link" href="https://chickenmeasurer.github.io/Measure/SiteAudit.html" target="_blank"><span>📝 Site Audit</span><span>↗</span></a>
+      <button class="btn-primary" id="btn-signout-more" style="margin-top:12px; background:#b71c1c;">🔒 Sign Out</button>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="dashboard"><span class="ico">📋</span><span>Measures</span></button>
+    <button class="nav-btn" data-view="calendar"><span class="ico">📆</span><span>Calendar</span></button>
+    <button class="nav-btn" data-view="chat"><span class="ico">💬</span><span>Chat</span><span class="nav-dot-badge" id="nav-chat-badge">0</span></button>
+    <button class="nav-btn" data-view="booking"><span class="ico">📅</span><span>Book</span></button>
+    <button class="nav-btn" data-view="more"><span class="ico">🧰</span><span>Tools</span></button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+  import { getFirestore, collection, onSnapshot, doc, setDoc, addDoc, deleteDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBIJQhVB5X9WLC2rwnhYX3otZito5vg1Pk",
+    authDomain: "chickenmeasurer-37304.firebaseapp.com",
+    projectId: "chickenmeasurer-37304",
+    storageBucket: "chickenmeasurer-37304.firebasestorage.app",
+    messagingSenderId: "871581751225",
+    appId: "1:871581751225:web:bec4978ba235c1c4418868",
+    measurementId: "G-Q6YZZ205BG"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const STAFF = {
+    "eb@br.local": { name: "Ethan",  initials: "EB", color: "#3b82f6" },
+    "bc@br.local": { name: "Brian",  initials: "BC", color: "#10b981" },
+    "as@br.local": { name: "Angela", initials: "AS", color: "#ec4899" },
+    "cl@br.local": { name: "Chip",   initials: "CL", color: "#f59e0b" },
+    "df@br.local": { name: "Deanna", initials: "DF", color: "#8b5cf6" },
+    "gg@br.local": { name: "GG",     initials: "GG", color: "#06b6d4" },
+    "lh@br.local": { name: "Laura",  initials: "LH", color: "#ef4444" },
+    "db@br.local": { name: "Damian", initials: "DB", color: "#c89652" }
+  };
+
+  const CALENDAR_ENDPOINT = "https://us-central1-chickenmeasurer-37304.cloudfunctions.net/getBusySlots";
+  const SCHEDULE_ENDPOINT = "https://us-central1-chickenmeasurer-37304.cloudfunctions.net/scheduleMeasure";
+  const TIME_SLOTS = ["8:30 AM","9:00 AM","9:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM","12:00 PM","12:30 PM","1:00 PM","1:30 PM","2:00 PM","2:30 PM","3:00 PM","3:30 PM"];
+
+  let currentUser = null, currentStaff = null, activeView = "dashboard";
+  let allMeasures = [], activeRep = "ALL", busySlots = [], calLoaded = false;
+  let unsubDash = null, unsubChat = null, unsubTyping = null;
+
+  let activeCh = "general", allMsgs = [], firstChat = true, unread = { general: 0, measures: 0, installs: 0 };
+  let typingTimer = null, lastType = 0;
+
+  const now = new Date();
+  let calY = now.getFullYear(), calM = now.getMonth();
+  let calSel = `${calY}-${String(calM+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  let bDate = null, bTime = null;
+
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  function esc(s) { return String(s||"").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  function timeToMin(t) {
+    if (!t) return 9999;
+    const p = t.trim().split(" "); if (p.length < 2) return 9999;
+    let [h, m] = p[0].split(":").map(Number);
+    if (p[1] === "PM" && h < 12) h += 12; if (p[1] === "AM" && h === 12) h = 0;
+    return h * 60 + (m || 0);
+  }
+  function fmtDateTime(d) {
+    let h = d.getHours(), m = String(d.getMinutes()).padStart(2,"0"), mod = h >= 12 ? "PM" : "AM";
+    return `${h % 12 || 12}:${m} ${mod}`;
+  }
+
+  // Navigation
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeView = btn.dataset.view;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${activeView}`));
+      if (activeView === "calendar") renderCalendar();
+      if (activeView === "chat") { unread[activeCh] = 0; updateBadges(); renderChat(); }
+    });
+  });
+
+  // Measures Dashboard
+  function startDashboard() {
+    if (unsubDash) return;
+    unsubDash = onSnapshot(query(collection(db, "submissions"), orderBy("timestamp", "desc"), limit(120)), snap => {
+      allMeasures = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const todayStr = new Date().toISOString().split("T")[0];
+      document.getElementById("kpi-total").textContent = allMeasures.length;
+      document.getElementById("kpi-today").textContent = allMeasures.filter(m => m.available_days === todayStr).length;
+      document.getElementById("kpi-up").textContent = allMeasures.filter(m => m.available_days >= todayStr).length;
+      renderMeasures(); renderCalendar();
+    });
+  }
+
+  function renderMeasures() {
+    const q = document.getElementById("dash-search").value.trim().toLowerCase();
+    const list = allMeasures.filter(m => {
+      if (activeRep !== "ALL" && m.salesperson !== activeRep) return false;
+      if (!q) return true;
+      return (m.name||"").toLowerCase().includes(q) || (m.address||"").toLowerCase().includes(q) || (m.estimate_number||"").toLowerCase().includes(q);
+    });
+    const el = document.getElementById("measures-list");
+    if (!list.length) { el.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);">No measures found.</div>`; return; }
+    el.innerHTML = list.map(m => {
+      const t = Array.isArray(m.preferred_times) ? m.preferred_times[0] : (m.preferred_times || "");
+      const phoneClean = (m.phone || "").replace(/\D/g, "");
+      const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(m.address || "")}`;
+      return `
+        <div class="m-card">
+          <div class="m-head"><span>${esc(m.available_days)} @ ${esc(t)}</span><span class="m-rep">${esc(m.salesperson || "REP")}</span></div>
+          <div class="m-body">
+            <div><strong>${esc(m.name)}</strong> ${m.estimate_number ? `<small style="color:var(--muted)">• ${esc(m.estimate_number)}</small>` : ""}</div>
+            <div>📍 ${esc(m.address || "No address")}</div>
+            <div>⏱️ ${esc(m.duration || "1 hr")} • 📞 ${esc(m.phone || "N/A")}</div>
+            ${m.details ? `<div class="m-notes">"${esc(m.details)}"</div>` : ""}
+          </div>
+          <div class="m-actions">
+            ${phoneClean ? `<a class="m-act-btn" href="tel:${phoneClean}">📞 Call</a><a class="m-act-btn" href="sms:${phoneClean}">💬 Text</a>` : ""}
+            ${m.address ? `<a class="m-act-btn" href="${mapsUrl}" target="_blank">🗺️ Maps</a>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  document.getElementById("dash-search").addEventListener("input", renderMeasures);
+  document.querySelectorAll("#rep-pills .pill").forEach(p => {
+    p.addEventListener("click", () => {
+      document.querySelectorAll("#rep-pills .pill").forEach(x => x.classList.remove("active"));
+      p.classList.add("active"); activeRep = p.dataset.rep; renderMeasures();
+    });
+  });
+
+  // Calendar (Firestore + Outlook Merge)
+  function renderCalendar() {
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById("cal-title").textContent = `${months[calM]} ${calY}`;
+    const byDate = {};
+    allMeasures.forEach(m => { if (m.available_days) (byDate[m.available_days] ||= []).push(m); });
+    busySlots.forEach(b => {
+      if (!b.start) return;
+      const s = new Date(b.start), ds = `${s.getFullYear()}-${String(s.getMonth()+1).padStart(2,"0")}-${String(s.getDate()).padStart(2,"0")}`;
+      const sm = s.getHours() * 60 + s.getMinutes(), sum = b.summary || "Outlook Event";
+      byDate[ds] ||= [];
+      const dup = byDate[ds].some(ex => !ex.isOutlook && (Math.abs(timeToMin(Array.isArray(ex.preferred_times)?ex.preferred_times[0]:ex.preferred_times) - sm) <= 15 || (ex.name && sum.toLowerCase().includes(ex.name.toLowerCase()))));
+      if (!dup) byDate[ds].push({ isOutlook: true, name: sum, preferred_times: [fmtDateTime(s)], address: b.location || "", details: "Outlook Calendar Event" });
+    });
+
+    const first = new Date(calY, calM, 1).getDay(), daysIn = new Date(calY, calM + 1, 0).getDate(), prevDays = new Date(calY, calM, 0).getDate();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+    const grid = document.getElementById("cal-grid"); grid.innerHTML = "";
+    const cells = Math.ceil((first + daysIn) / 7) * 7;
+
+    for (let i = 0; i < cells; i++) {
+      let y = calY, m = calM, d, other = false;
+      if (i < first) { other = true; d = prevDays - (first - 1 - i); m--; if (m < 0) { m = 11; y--; } }
+      else if (i >= first + daysIn) { other = true; d = i - (first + daysIn) + 1; m++; if (m > 11) { m = 0; y++; } }
+      else d = i - first + 1;
+      const ds = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+      const items = byDate[ds] || [];
+      const cell = document.createElement("div");
+      cell.className = `cal-day ${other?"other":""} ${ds===todayStr?"today":""} ${ds===calSel?"selected":""}`;
+      const dots = items.slice(0, 3).map(it => `<span class="cal-dot ${it.isOutlook?"outlook":""}"></span>`).join("");
+      cell.innerHTML = `<span>${d}</span><div class="cal-dots">${dots}</div>`;
+      cell.onclick = () => { calSel = ds; renderCalendar(); };
+      grid.appendChild(cell);
+    }
+
+    const [sy, sm, sd] = calSel.split("-").map(Number);
+    document.getElementById("cal-day-label").textContent = new Date(sy, sm - 1, sd).toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" });
+    const dayItems = (byDate[calSel] || []).sort((a, b) => timeToMin(Array.isArray(a.preferred_times)?a.preferred_times[0]:a.preferred_times) - timeToMin(Array.isArray(b.preferred_times)?b.preferred_times[0]:b.preferred_times));
+    const listEl = document.getElementById("cal-day-list");
+    if (!dayItems.length) { listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--muted); font-size:13px;">No events on this day.</div>`; return; }
+    listEl.innerHTML = dayItems.map(m => {
+      const t = Array.isArray(m.preferred_times) ? m.preferred_times[0] : (m.preferred_times || "");
+      return `
+        <div class="m-card">
+          <div class="m-head"><span>🕒 ${esc(t)}</span><span class="m-rep ${m.isOutlook?"outlook":""}">${m.isOutlook?"OUTLOOK":esc(m.salesperson||"REP")}</span></div>
+          <div class="m-body">
+            <div><strong>${esc(m.name)}</strong></div>
+            ${m.address ? `<div>📍 ${esc(m.address)}</div>` : ""}
+            ${m.details ? `<div class="m-notes">"${esc(m.details)}"</div>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+  }
+  document.getElementById("cal-prev").onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCalendar(); };
+  document.getElementById("cal-next").onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCalendar(); };
+
+  // Team Chat
+  window.delMsg = async (id) => { if (confirm("Delete this message?")) await deleteDoc(doc(db, "chat_messages", id)); };
+  function startChat() {
+    if (unsubChat) return;
+    unsubChat = onSnapshot(query(collection(db, "chat_messages"), orderBy("timestamp", "desc"), limit(150)), snap => {
+      if (!firstChat) {
+        snap.docChanges().forEach(ch => {
+          if (ch.type === "added") {
+            const m = ch.doc.data();
+            if (currentUser && m.senderUid !== currentUser.uid) {
+              const c = m.channel || "general";
+              if (activeView !== "chat" || activeCh !== c) { unread[c]++; updateBadges(); }
+            }
+          }
+        });
+      }
+      firstChat = false;
+      allMsgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse();
+      renderChat();
+    });
+    unsubTyping = onSnapshot(collection(db, "chat_typing"), snap => {
+      const t = Date.now(), arr = [];
+      snap.forEach(d => { const x = d.data(); if (currentUser && d.id !== currentUser.uid && x.channel === activeCh && x.updatedAt && (t - x.updatedAt) < 5500) arr.push(x.name); });
+      document.getElementById("chat-typing").textContent = arr.length ? `${arr.join(", ")} typing...` : "";
+    });
+  }
+  function updateBadges() {
+    let tot = 0;
+    ["general","measures","installs"].forEach(c => {
+      tot += unread[c];
+      const b = document.getElementById(`ub-${c}`); b.textContent = unread[c]; b.classList.toggle("show", unread[c] > 0);
+    });
+    const nb = document.getElementById("nav-chat-badge"); nb.textContent = tot; nb.style.display = tot > 0 ? "block" : "none";
+  }
+  function renderChat() {
+    const box = document.getElementById("chat-list");
+    const list = allMsgs.filter(m => (m.channel || "general") === activeCh);
+    if (!list.length) { box.innerHTML = `<div style="margin:auto; color:var(--muted); font-size:13px;">No messages in #${activeCh} yet.</div>`; return; }
+    box.innerHTML = list.map(m => {
+      const ts = m.timestamp?.toDate ? m.timestamp.toDate().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) : "";
+      const mine = currentUser && m.senderUid === currentUser.uid;
+      return `
+        <div class="c-msg">
+          <div class="c-av" style="background:${m.senderColor||"#8c5a32"}">${esc(m.senderInitials||"?")}</div>
+          <div class="c-bub">
+            <div class="c-head"><span class="c-name">${esc(m.senderName)}</span><span class="c-time">${ts}</span>${mine?`<button class="c-del" onclick="delMsg('${m.id}')">🗑️</button>`:""}</div>
+            <div class="c-txt">${esc(m.text)}</div>
+          </div>
+        </div>`;
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+  document.querySelectorAll(".ch-pill").forEach(p => {
+    p.onclick = () => {
+      document.querySelectorAll(".ch-pill").forEach(x => x.classList.remove("active")); p.classList.add("active");
+      activeCh = p.dataset.ch; unread[activeCh] = 0; updateBadges();
+      document.getElementById("chat-input").placeholder = `Message #${activeCh}...`; renderChat();
+    };
+  });
+  document.getElementById("chat-input").addEventListener("input", () => {
+    if (!currentUser || !currentStaff) return;
+    const t = Date.now();
+    if (t - lastType > 2200) { lastType = t; setDoc(doc(db, "chat_typing", currentUser.uid), { name: currentStaff.name, channel: activeCh, updatedAt: t }).catch(()=>{}); }
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => deleteDoc(doc(db, "chat_typing", currentUser.uid)).catch(()=>{}), 3500);
+  });
+  document.getElementById("chat-form").onsubmit = async (e) => {
+    e.preventDefault(); const inp = document.getElementById("chat-input"), txt = inp.value.trim();
+    if (!txt || !currentUser || !currentStaff) return;
+    inp.value = ""; deleteDoc(doc(db, "chat_typing", currentUser.uid)).catch(()=>{});
+    await addDoc(collection(db, "chat_messages"), { channel: activeCh, text: txt, senderUid: currentUser.uid, senderName: currentStaff.name, senderInitials: currentStaff.initials, senderColor: currentStaff.color, timestamp: serverTimestamp() });
+  };
+
+  // Booking
+  async function syncOutlook() {
+    renderDates(); renderSlots();
+    try { const r = await fetch(`${CALENDAR_ENDPOINT}?t=${Date.now()}`); if (r.ok) busySlots = (await r.json()).busySlots || []; } catch {}
+    calLoaded = true; renderSlots(); renderCalendar();
+  }
+  function renderDates() {
+    const strip = document.getElementById("b-dates"); strip.innerHTML = "";
+    const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]; let c = 0;
+    for (let i = 0; i < 20 && c < 14; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() === 0) continue;
+      const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      const el = document.createElement("div"); el.className = "d-pill";
+      if ((c === 0 && !bDate) || bDate === ds) { el.classList.add("selected"); bDate = ds; }
+      el.innerHTML = `<div class="dd">${days[d.getDay()]}</div><div class="dn">${d.getDate()}</div>`;
+      el.onclick = () => { document.querySelectorAll(".d-pill").forEach(x => x.classList.remove("selected")); el.classList.add("selected"); bDate = ds; bTime = null; renderSlots(); };
+      strip.appendChild(el); c++;
+    }
+  }
+  function renderSlots() {
+    const box = document.getElementById("b-slots"); box.innerHTML = "";
+    if (!calLoaded) { box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:var(--muted); font-size:13px;">Loading Outlook...</div>`; return; }
+    const [y, mo, da] = bDate.split("-").map(Number), dur = parseInt(document.querySelector('input[name="dur"]:checked').value, 10);
+    TIME_SLOTS.forEach(ts => {
+      const m = timeToMin(ts); if (m + dur > 16 * 60 + 30) return;
+      const st = new Date(y, mo - 1, da, Math.floor(m/60), m%60), en = new Date(st.getTime() + dur * 60000);
+      const busy = busySlots.some(b => { const bs = new Date(b.start), be = new Date(b.end); return st < new Date(be.getTime()+30*60000) && en > new Date(bs.getTime()-30*60000); });
+      const btn = document.createElement("div"); btn.className = `s-btn ${busy?"busy":""} ${bTime===ts?"selected":""}`;
+      btn.textContent = ts;
+      if (!busy) btn.onclick = () => { document.querySelectorAll(".s-btn").forEach(x => x.classList.remove("selected")); btn.classList.add("selected"); bTime = ts; };
+      box.appendChild(btn);
+    });
+  }
+  document.querySelectorAll('input[name="dur"]').forEach(r => r.onchange = () => { bTime = null; renderSlots(); });
+  document.getElementById("bookingForm").onsubmit = async (e) => {
+    e.preventDefault(); if (!bTime) return toast("Select a time slot first");
+    const btn = document.getElementById("b-submit"); btn.disabled = true; btn.textContent = "Syncing...";
+    try {
+      const dur = parseInt(document.querySelector('input[name="dur"]:checked').value, 10);
+      const sub = {
+        salesperson: document.querySelector('input[name="sp"]:checked').value,
+        name: document.getElementById("b-name").value.trim(), phone: document.getElementById("b-phone").value.trim(),
+        estimate_number: document.getElementById("b-es").value.trim(), address: document.getElementById("b-addr").value.trim(),
+        details: document.getElementById("b-details").value.trim(), duration: dur===30?"30 min":dur===60?"1 hr":dur===90?"1.5 hr":"2 hr",
+        duration_minutes: dur, available_days: bDate, preferred_times: [bTime],
+        confirmation: document.querySelector('input[name="conf"]:checked').value, submitted_at: new Date().toLocaleString()
+      };
+      const id = `${sub.name.replace(/\s+/g,"_")}_${sub.phone.replace(/\D/g,"")}`;
+      await setDoc(doc(db, "submissions", id), { ...sub, timestamp: serverTimestamp() });
+      const [y, mo, da] = bDate.split("-").map(Number), mins = timeToMin(bTime);
+      const st = new Date(y, mo - 1, da, Math.floor(mins/60), mins%60), en = new Date(st.getTime() + dur * 60000);
+      await fetch(SCHEDULE_ENDPOINT, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ startTime:st.toISOString(), endTime:en.toISOString(), summary:`Measure: ${sub.name} (${sub.salesperson})`, description:`Customer: ${sub.name}\nPhone: ${sub.phone}\nEstimate: ${sub.estimate_number}\nNotes: ${sub.details}`, address:sub.address, customerName:sub.name }) });
+      toast(`Booked ${sub.name}!`);
+      if (sub.confirmation === "Text Cell" && sub.phone) {
+        const msg = encodeURIComponent(`Hi ${sub.name.split(" ")[0]}, your B&R Flooring measure is scheduled for ${sub.available_days} at ${bTime}. Reply if you need to reschedule!`);
+        if (confirm("Booked! Open Messages app to send confirmation text?")) window.location.href = `sms:${sub.phone.replace(/\D/g,"")}?&body=${msg}`;
+      }
+      document.getElementById("bookingForm").reset(); bTime = null; syncOutlook();
+    } catch { toast("Booking failed"); }
+    finally { btn.disabled = false; btn.textContent = "Confirm & Sync"; }
+  };
+
+  // Auth
+  const loginOverlay = document.getElementById("login-overlay");
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      currentUser = user;
+      const email = (user.email || "").toLowerCase();
+      currentStaff = STAFF[email] || { name: email.split("@")[0], initials: email.slice(0,2).toUpperCase(), color: "#c89652" };
+      document.getElementById("user-name").textContent = currentStaff.name;
+      document.getElementById("user-dot").style.background = currentStaff.color;
+      loginOverlay.classList.add("unlocked");
+      startDashboard(); startChat(); syncOutlook();
+    } else {
+      currentUser = null; currentStaff = null;
+      if (unsubDash) { unsubDash(); unsubDash = null; }
+      if (unsubChat) { unsubChat(); unsubChat = null; }
+      if (unsubTyping) { unsubTyping(); unsubTyping = null; }
+      firstChat = true; loginOverlay.classList.remove("unlocked");
+    }
+  });
+
+  document.getElementById("login-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("staff-select").value, pin = document.getElementById("pin-input").value.trim();
+    const btn = document.getElementById("login-btn"); btn.disabled = true; btn.textContent = "Signing In...";
+    try {
+      await setPersistence(auth, browserLocalPersistence);
+      await signInWithEmailAndPassword(auth, email, pin.toUpperCase().startsWith("BR-") ? pin.toUpperCase() : `BR-${pin}`);
+      document.getElementById("pin-input").value = "";
+      toast(`Welcome, ${STAFF[email]?.name || "Team"}!`);
+    } catch {
+      toast("Incorrect PIN"); document.getElementById("pin-input").value = "";
+    } finally { btn.disabled = false; btn.textContent = "Sign In"; }
+  };
+
+  const doSignOut = async () => {
+    if (confirm("Sign out of Measure Pro?")) {
+      if (currentUser) deleteDoc(doc(db, "chat_typing", currentUser.uid)).catch(()=>{});
+      await signOut(auth);
+    }
+  };
+  document.getElementById("user-badge").onclick = doSignOut;
+  document.getElementById("btn-signout-more").onclick = doSignOut;
+</script>
+</body>
+</html>
